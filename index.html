@@ -154,6 +154,9 @@
     .log li { grid-template-columns: 1fr; gap: 2px; }
   }
   @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+  a.screen { display: block; cursor: pointer; text-decoration: none; transition: transform 0.18s ease, filter 0.18s ease; }
+  a.screen:hover { transform: scale(1.015); filter: brightness(1.04); }
+  a.screen:active { transform: scale(0.99); }
 </style>
 </head>
 <body>
@@ -268,7 +271,8 @@ PROJECTS.forEach(function (p, i) {
     : p.chips.map(function (c) { return '<span>' + c + '</span>'; }).join('');
   el.innerHTML =
     '<div class="top"><span class="idx">' + String(i + 1).padStart(2, '0') + ' / ' + String(PROJECTS.length).padStart(2, '0') + '</span><span class="tag">' + p.tag + '</span></div>' +
-    '<div class="screen"><canvas width="680" height="340"></canvas></div>' +
+    ((p.live || p.repo) ? '<a class="screen" href="' + (p.live || p.repo) + '" aria-label="Open ' + p.name + p.accent + '"><canvas width="680" height="340"></canvas></a>'
+                        : '<div class="screen"><canvas width="680" height="340"></canvas></div>') +
     '<div class="body">' +
       '<div class="kind">' + p.kind + '</div>' +
       '<h3>' + p.name + '<span>' + p.accent + '</span></h3>' +
