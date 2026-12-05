@@ -5,7 +5,7 @@ Central page for all my projects: https://raymalonemac.github.io
 - [BASSLINER303](https://raymalonemac.github.io/tb303gen/): acid bassline generator (web app + VST3/AU plugin)
 - [TERRA Editor](https://raymalonemac.github.io/terra-editor-web/): unofficial sound editor for the SOMA TERRA (FW 1.7)
 - [RETRO//ARCADE](https://raymalonemac.github.io/retro-arcade/): original browser arcade games
-- TimeBender: MIDI clock plugin (in development)
+- [TimeBender](https://github.com/raymalonemac/TimeBender): MIDI clock shift/shuffle plugin for macOS (in development)
 
 Edit the `PROJECTS` list at the top of the script in `index.html` to add a project.
 
