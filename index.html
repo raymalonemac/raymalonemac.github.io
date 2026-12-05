@@ -129,6 +129,10 @@
   .chips a:hover { color: var(--c); }
   .chips a:active { box-shadow: var(--inset-sm); }
   .actions { display: flex; gap: 14px; margin-top: auto; padding-top: 14px; }
+  .dl { margin-top: auto; padding-top: 14px; }
+  .dl .actions { margin-top: 0; padding-top: 8px; }
+  .dl + .actions { margin-top: 0; }
+  .dl-l { display: block; font: 600 10.5px var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); padding-left: 4px; }
 
   /* ---------- log ---------- */
   .log { margin-top: 42px; background: var(--base); border-radius: 24px; box-shadow: var(--inset); padding: 10px 22px; }
@@ -217,15 +221,17 @@ var PROJECTS = [
     live: 'https://raymalonemac.github.io/retro-arcade/', repo: 'https://github.com/raymalonemac/retro-arcade', vis: 'road'
   },
   {
-    name: 'TIME', accent: 'BENDER', kind: 'MIDI clock plugin', color: '#b07a12', tag: 'In development',
-    text: 'A VST3/AU plugin that offsets and grooves MIDI clock so drum machines and sequencers sit exactly where you want them. Presets, diagonal faders, and builds for macOS (Apple Silicon + Intel) and Windows.',
-    chips: ['MIDI clock', 'Offset + groove', 'Presets', 'macOS + Windows'],
+    name: 'TIME', accent: 'BENDER', kind: 'MIDI clock plugin', color: '#b07a12', tag: 'Free · Mac + PC',
+    text: 'A VST3/AU plugin that offsets and grooves MIDI clock so drum machines and sequencers sit exactly where you want them, with presets you can recall per machine. Free download for macOS (Apple Silicon + Intel) and Windows.',
+    chips: ['MIDI clock', 'Offset + groove', 'Presets', 'VST3 / AU'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-macOS-universal.zip'],
+                ['Windows', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-Windows-x64.zip']],
     live: null, repo: 'https://github.com/raymalonemac/TimeBender', vis: 'clock'
   }
 ];
 
 var LOG = [
-  ['2026-12', 'TIMEBENDER', 'New cyberpunk interface; Windows version in the works'],
+  ['2026-12', 'TIMEBENDER', 'Windows version and a new interface; free downloads for Mac and PC'],
   ['2026-12', 'RETRO ARCADE', 'Hivestorm, Steel Horizon and Starhold join the arcade; touch controls for phones'],
   ['2026-12', 'RETRO ARCADE', 'Volt Rider: neon motorcycle racer with rival bikers who fire back'],
   ['2026-12', 'RETRO ARCADE', 'Deepline gets a 3D warp zone tunnel stage'],
@@ -267,10 +273,15 @@ PROJECTS.forEach(function (p, i) {
       '<h3>' + p.name + '<span>' + p.accent + '</span></h3>' +
       '<p>' + p.text + '</p>' +
       '<div class="chips">' + chips + '</div>' +
-      '<div class="actions">' +
-        (p.live ? '<a class="key" href="' + p.live + '"><span class="dot"></span>Open</a>' : (p.repo ? '' : '<span class="key off">Private build</span>')) +
-        (p.repo ? '<a class="key" href="' + p.repo + '">' + (p.live ? '' : '<span class="dot"></span>') + 'Source</a>' : '') +
-      '</div>' +
+      (p.downloads
+        ? '<div class="dl"><span class="dl-l">Download</span><div class="actions">' +
+            p.downloads.map(function (d) { return '<a class="key" href="' + d[1] + '" download><span class="dot"></span>' + d[0] + '</a>'; }).join('') +
+          '</div></div>' +
+          '<div class="actions">' + (p.repo ? '<a class="key" href="' + p.repo + '">Source</a>' : '') + '</div>'
+        : '<div class="actions">' +
+            (p.live ? '<a class="key" href="' + p.live + '"><span class="dot"></span>Open</a>' : (p.repo ? '' : '<span class="key off">Private build</span>')) +
+            (p.repo ? '<a class="key" href="' + p.repo + '">' + (p.live ? '' : '<span class="dot"></span>') + 'Source</a>' : '') +
+          '</div>') +
     '</div>';
   el.addEventListener('mouseenter', function () { select(i); });
   grid.appendChild(el);
@@ -284,7 +295,7 @@ addEventListener('keydown', function (e) {
   if (e.target.closest && e.target.closest('a')) return;
   if (e.code === 'ArrowRight' || e.code === 'ArrowDown') { select(sel + 1); cards[sel].el.focus(); e.preventDefault(); }
   else if (e.code === 'ArrowLeft' || e.code === 'ArrowUp') { select(sel - 1); cards[sel].el.focus(); e.preventDefault(); }
-  else if (e.code === 'Enter') { var p = cards[sel].p; if (p.live || p.repo) location.href = p.live || p.repo; }
+  else if (e.code === 'Enter') { var p = cards[sel].p; var u = p.live || p.repo; if (u) location.href = u; }
 });
 
 /* ---------- log ---------- */
