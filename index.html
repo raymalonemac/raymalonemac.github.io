@@ -167,7 +167,7 @@
     <div class="power"><span class="led"></span>Lab · online</div>
     <h1 class="name">Ray<br>Malone <em>Lab</em></h1>
     <div class="sub">synth tools · plugins · games</div>
-    <p class="blurb">Things I build for my own studio and then share: acid basslines, a sound editor for hardware, MIDI clock that leans back or pushes ahead, and arcade games that run in a browser tab.</p>
+    <p class="blurb">Things I build for my own studio and then share: acid basslines, a granular synth, a sound editor for hardware, MIDI clock that leans back or pushes ahead, and arcade games that run in a browser tab.</p>
 
     <div class="lcd" aria-hidden="true">
       <div class="row"><span>SHERBROOKE / MAGOG</span><span>QC</span></div>
@@ -205,6 +205,12 @@
    live: page URL (or null)  repo: source URL (or null for private)
    --------------------------------------------------------------------- */
 var PROJECTS = [
+  {
+    name: 'NÉBULE', accent: ' granular', kind: 'Granular synth', color: '#2a7fa0', tag: 'Web app · iPad / iPhone',
+    text: 'Drop one or two samples and play them as clouds of tiny grains. Eight XY pads for grain, scatter, pitch, filter, echo and space, five LFOs you can watch move every control, an envelope you drag, and a shimmer reverb that can ring forever. Save patches, play from the keys, MIDI or touch.',
+    chips: ['Web Audio', '8 XY pads', '5 LFOs', 'Shimmer ∞'],
+    live: 'https://raymalonemac.github.io/nebule/', repo: 'https://github.com/raymalonemac/nebule', vis: 'cloud'
+  },
   {
     name: 'VELOUR', accent: ' balm', kind: 'Resonance balm plugin', color: '#1f8a80', tag: 'VST3 / AU · macOS',
     text: 'A VST3/AU plugin that listens ahead of the playhead and smooths out harsh resonances before they play, so vocals, cymbals and bright synths stop biting. Shape it with Amount, Focus, Spread, Attack, Release and lookahead, or hear exactly what it takes out with Delta.',
@@ -246,6 +252,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'NÉBULE', 'New: granular cloud synth in the browser with XY pads, 5 LFOs and an endless shimmer reverb'],
   ['2026-12', 'VELOUR', 'New: lookahead resonance balm plugin (VST3 / AU) that smooths harsh peaks before they play'],
   ['2026-12', 'BEATLINER1000', 'New: genre drum beat generator with TR-1000 / TR-8S / TR-6S instructions and style learning'],
   ['2026-12', 'RETRO ARCADE', 'Tether: rope-cutting physics puzzle with BOLT the robot, mouse or touch'],
@@ -329,6 +336,26 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  cloud: function (c, w, h, t, col) {          // grain cloud drifting off a waveform at the playhead
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    var mid = h * 0.66, ph = w * (0.5 + 0.28 * Math.sin(t * 0.35));
+    for (var x = 4; x < w; x += 5) {
+      var a = 54 * (0.3 + 0.7 * Math.abs(Math.sin(x * 0.011 + 0.4))) * (0.75 + 0.25 * Math.sin(x * 0.09));
+      c.fillStyle = Math.abs(x - ph) < 34 ? rgba(col, 0.75) : 'rgba(58,63,72,0.16)';
+      c.fillRect(x, mid - a / 2, 3, a);
+    }
+    function hsh(n) { var v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v); }
+    for (var i = 0; i < 60; i++) {
+      var life = (t * 0.32 + hsh(i)) % 1, gen = Math.floor(t * 0.32 + hsh(i)) * 7 + i;
+      var gx = ph + (hsh(gen + 1) - 0.5) * 170 + (hsh(gen + 2) - 0.5) * 60 * life;
+      var gy = mid - 8 - Math.pow(life, 0.8) * (h * 0.5) * (0.4 + 0.6 * hsh(gen + 3));
+      var r = Math.sin(life * Math.PI) * (2.5 + 4.5 * hsh(gen + 4));
+      c.fillStyle = i % 4 === 0 ? 'rgba(58,63,72,' + (0.5 * (1 - life)) + ')' : rgba(col, 0.85 * (1 - life));
+      c.beginPath(); c.arc(gx, gy, r, 0, 6.283); c.fill();
+    }
+    c.fillStyle = INK; c.fillRect(ph - 1, 22, 2, h - 44);
+    rr(c, ph - 9, mid - 4, 18, 8, 3); c.fill();
+  },
   balm: function (c, w, h, t, col) {           // spectrum with resonances being smoothed
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     var base = h * 0.34, floor = h - 18, peaks = [[0.30, 0.9], [0.52, 1.6], [0.68, 1.1], [0.83, 2.2]];

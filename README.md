@@ -2,6 +2,7 @@
 
 Central page for all my projects: https://raymalonemac.github.io
 
+- [Nébule](https://raymalonemac.github.io/nebule/): granular cloud synth in the browser (XY pads, 5 LFOs, endless shimmer)
 - [BASSLINER303](https://raymalonemac.github.io/tb303gen/): acid bassline generator (web app + VST3/AU plugin)
 - [TERRA Editor](https://raymalonemac.github.io/terra-editor-web/): unofficial sound editor for the SOMA TERRA (FW 1.7)
 - [RETRO//ARCADE](https://raymalonemac.github.io/retro-arcade/): original browser arcade games
