@@ -243,6 +243,8 @@ var PROJECTS = [
     name: 'BASSLINER', accent: '303', kind: 'Acid bassline generator', color: '#b9532c', tag: 'Web app + plugin',
     text: 'Generates TB-303 style basslines with slides and accents, plus a 606-style kick and hats. Tweak everything live with LFOs and XY pads, mix with delay, reverb and distortion, and export clean MIDI. Also a VST3/AU plugin for macOS and Windows.',
     chips: ['Web Audio', 'JUCE', 'VST3 / AU', 'MIDI export'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/tb303gen/releases/latest/download/BASSLINER303-macOS-Installer.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/tb303gen/releases/latest/download/BASSLINER303-Windows-Setup.exe']],
     live: 'https://raymalonemac.github.io/tb303gen/', repo: 'https://github.com/raymalonemac/tb303gen', vis: 'roll'
   },
   {
@@ -261,13 +263,14 @@ var PROJECTS = [
     name: 'TIME', accent: 'BENDER', kind: 'MIDI clock plugin', color: '#b07a12', tag: 'Free · Mac + PC',
     text: 'A VST3/AU plugin that offsets and grooves MIDI clock so drum machines and sequencers sit exactly where you want them, with presets you can recall per machine. Free download for macOS (Apple Silicon + Intel) and Windows.',
     chips: ['MIDI clock', 'Offset + groove', 'Presets', 'VST3 / AU'],
-    downloads: [['macOS', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-macOS-universal.zip'],
-                ['Windows', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-Windows-x64.zip']],
+    downloads: [['macOS', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-macOS-Installer.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-Windows-Setup.exe']],
     live: null, repo: 'https://github.com/raymalonemac/TimeBender', vis: 'clock'
   }
 ];
 
 var LOG = [
+  ['2026-12', 'PLUGINS', 'One-click installers: macOS and Windows download buttons for BASSLINER303 and TimeBender'],
   ['2026-12', 'SHIMMERS', 'New: Rings-based resonator in the browser, plus AU / VST3 installers for Mac and PC'],
   ['2026-12', 'VELOUR', 'Direct-download installers for macOS and Windows'],
   ['2026-12', 'BILLES', 'New: random gate and note sampler with déjà vu loops and MIDI out'],
