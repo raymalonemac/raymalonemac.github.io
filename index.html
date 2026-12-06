@@ -207,8 +207,10 @@
 var PROJECTS = [
   {
     name: 'ROBOSLAM', accent: ' vocoder', kind: 'Vocoder + carrier synth', color: '#14a394', tag: 'Web app · mic in',
-    text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum display and WAV recording. Plugin for Mac, PC and AUM on the way.',
-    chips: ['32 bands', 'Mic or file voice', 'Formant · freeze', 'WAV recording'],
+    text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum display and WAV recording. Also a free AU / VST3 plugin for Mac and PC with the same interface.',
+    chips: ['32 bands', 'Mic or file voice', 'Formant · freeze', 'AU / VST3'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/roboslam/releases/latest/download/RoboSlam-macOS.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/roboslam/releases/latest/download/RoboSlam-Windows-Setup.exe']],
     live: 'https://raymalonemac.github.io/roboslam/', repo: 'https://github.com/raymalonemac/roboslam', vis: 'vocoder'
   },
   {
@@ -292,6 +294,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'ROBOSLAM', 'AU / VST3 plugin with the same interface; macOS and Windows installers'],
   ['2026-12', 'ROBOSLAM', 'New: 32-band vocoder with a built-in carrier synth, mic or file voice, freeze and recording'],
   ['2026-12', 'TRESSES', 'New: 24-engine macro-oscillator (Plaits DSP) in the browser, plus AU / VST3 installers'],
   ['2026-12', 'LEELOO', 'New: bowed, blown and struck modal voice (Elements DSP) in the browser, plus AU / VST3 installers'],
