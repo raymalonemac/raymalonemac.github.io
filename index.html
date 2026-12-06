@@ -212,6 +212,12 @@ var PROJECTS = [
     live: 'https://raymalonemac.github.io/tb303gen/', repo: 'https://github.com/raymalonemac/tb303gen', vis: 'roll'
   },
   {
+    name: 'BEATLINER', accent: '1000', kind: 'Drum beat generator', color: '#5b3fd1', tag: 'Web app · TR-1000 / 8S / 6S',
+    text: 'Generates dance-floor drum patterns by genre, from drum & bass to hardgroove, with synthesized drums, effects and a dice on every track. Shows how to program each beat on a TR-1000, TR-8S or TR-6S, exports MIDI, and learns your style from the beats you save.',
+    chips: ['Web Audio', '8 genres', 'Style learning', 'MIDI export'],
+    live: 'https://raymalonemac.github.io/beatliner1000/', repo: 'https://github.com/raymalonemac/beatliner1000', vis: 'steps'
+  },
+  {
     name: 'TERRA', accent: ' editor', kind: 'Hardware sound editor', color: '#5d7a36', tag: 'Unofficial · FW 1.7',
     text: 'A sound and preset editor for the SOMA Laboratory TERRA synth (firmware 1.7), with 64 presets from classic synth tones to earthy, other-worldly textures. Unofficial: not a SOMA program, presets only.',
     chips: ['Presets', '.smp files', 'Web app'],
@@ -234,6 +240,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'BEATLINER1000', 'New: genre drum beat generator with TR-1000 / TR-8S / TR-6S instructions and style learning'],
   ['2026-12', 'RETRO ARCADE', 'Tether: rope-cutting physics puzzle with BOLT the robot, mouse or touch'],
   ['2026-12', 'TIMEBENDER', 'Windows version and a new interface; free downloads for Mac and PC'],
   ['2026-12', 'RETRO ARCADE', 'Hivestorm, Steel Horizon and Starhold join the arcade; touch controls for phones'],
@@ -371,6 +378,17 @@ var VIS = {
     for (var i = 0; i < 12; i++) { var z = ((i + (t * 1.1) % 1) / 12), y = hz + (h - hz) * z * z; c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
     for (var j = -10; j <= 10; j++) { c.beginPath(); c.moveTo(w / 2 + j * 8, hz); c.lineTo(w / 2 + j * 70, h); c.stroke(); }
     c.fillStyle = col; var px = w / 2 + Math.sin(t * 1.4) * 70; rr(c, px - 16, h - 34, 32, 8, 3); c.fill();
+  },
+  steps: function (c, w, h, t, col) {          // 16-step drum grid with a playhead
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    var pat = ['9.....2...9...2.', '....9..2.2..9..2', '7272727272727272', '......3.......4.', '3.2.3.2.3.2.3.2.'];
+    var rows = pat.length, gx = 26, gy = 26, cw = (w - gx * 2) / 16, ch = (h - gy * 2) / rows, ph = Math.floor(t * 174 / 60 * 4) % 16;
+    for (var r = 0; r < rows; r++) for (var s = 0; s < 16; s++) {
+      var on = pat[r][s] !== '.' && +pat[r][s] > 3 || (pat[r][s] !== '.' && ((s * 7 + r * 3) % 5 === 0));
+      var x = gx + s * cw + 3, y = gy + r * ch + 3;
+      c.fillStyle = on ? (s === ph ? INK : rgba(col, pat[r][s] === '9' ? 0.95 : 0.6)) : (s === ph ? 'rgba(58,63,72,0.16)' : 'rgba(58,63,72,0.06)');
+      rr(c, x, y, cw - 6, ch - 6, 5); c.fill();
+    }
   },
   clock: function (c, w, h, t, col) {          // clock pulses offset and grooved
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
