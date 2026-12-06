@@ -206,6 +206,14 @@
    --------------------------------------------------------------------- */
 var PROJECTS = [
   {
+    name: 'SHIMMERS', accent: ' resonator', kind: 'Resonator synth + plugin', color: '#c0782a', tag: 'Web app + plugin',
+    text: 'Strike, pluck or feed it your own sound: modal bars, sympathetic and inharmonic strings, an FM voice and a hidden string synth, built on the open-source Rings resonator. Plays in the browser on any device, and as a free AU / VST3 plugin for Mac and PC (AUv3 for AUM from source).',
+    chips: ['Web Audio + WASM', 'Rings DSP', 'AUv3 / AU / VST3', 'Mic in'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-macOS.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/shimmers/releases/latest/download/Shimmers-Windows-Setup.exe']],
+    live: 'https://raymalonemac.github.io/shimmers/', repo: 'https://github.com/raymalonemac/shimmers', vis: 'shimmer'
+  },
+  {
     name: 'BILLES', accent: ' random', kind: 'Random sampler / sequencer', color: '#8a3fa0', tag: 'Web app · MIDI out',
     text: 'A random gate and note generator built on the open-source Marbles module panel. Coin-toss, divider and drum gates, notes drawn from a bell curve and quantized to a scale, and a déjà vu loop that locks, mutates or shuffles what it just played. Sends MIDI to synths and DAWs from Chrome or Edge.',
     chips: ['Web MIDI', 'Déjà vu loops', 'Scales', 'MIDI clock in'],
@@ -260,6 +268,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'SHIMMERS', 'New: Rings-based resonator in the browser, plus AU / VST3 installers for Mac and PC'],
   ['2026-12', 'VELOUR', 'Direct-download installers for macOS and Windows'],
   ['2026-12', 'BILLES', 'New: random gate and note sampler with déjà vu loops and MIDI out'],
   ['2026-12', 'NÉBULE', 'New: granular cloud synth in the browser with XY pads, 5 LFOs and an endless shimmer reverb'],
@@ -313,7 +322,7 @@ PROJECTS.forEach(function (p, i) {
         ? '<div class="dl"><span class="dl-l">Download</span><div class="actions">' +
             p.downloads.map(function (d) { return '<a class="key" href="' + d[1] + '" download><span class="dot"></span>' + d[0] + '</a>'; }).join('') +
           '</div></div>' +
-          '<div class="actions">' + (p.repo ? '<a class="key" href="' + p.repo + '">Source</a>' : '') + '</div>'
+          '<div class="actions">' + (p.live ? '<a class="key" href="' + p.live + '"><span class="dot"></span>Open</a>' : '') + (p.repo ? '<a class="key" href="' + p.repo + '">Source</a>' : '') + '</div>'
         : '<div class="actions">' +
             (p.live ? '<a class="key" href="' + p.live + '"><span class="dot"></span>Open</a>' : (p.repo ? '' : '<span class="key off">Private build</span>')) +
             (p.repo ? '<a class="key" href="' + p.repo + '">' + (p.live ? '' : '<span class="dot"></span>') + 'Source</a>' : '') +
@@ -346,6 +355,29 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  shimmer: function (c, w, h, t, col) {       // struck resonator: decaying partials + rings
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    var period = 2.6, age = t % period, hit = Math.floor(t / period), cx = w * 0.27, cy = h / 2;
+    for (var r = 0; r < 7; r++) {             // rings spreading from the strike
+      var rad = 14 + r * 16 + age * 34, a = Math.max(0, 0.5 - r * 0.06 - age * 0.15);
+      c.strokeStyle = r % 3 === 0 ? rgba(col, a + 0.1) : 'rgba(58,63,72,' + a * 0.6 + ')';
+      c.lineWidth = r % 3 === 0 ? 2.2 : 1.2; c.beginPath(); c.arc(cx, cy, rad, 0, 6.3); c.stroke();
+    }
+    c.fillStyle = col; c.beginPath(); c.arc(cx, cy, 6 + 6 * Math.exp(-age * 6), 0, 6.3); c.fill();
+    var x0 = w * 0.5, bw = w - x0 - 16, partials = [1, 2.76, 5.4, 8.93, 13.34];
+    c.strokeStyle = 'rgba(58,63,72,0.08)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x0, cy); c.lineTo(w - 16, cy); c.stroke();
+    c.beginPath();                            // the ringing waveform
+    for (var x = 0; x <= bw; x += 2) {
+      var tt = age - (bw - x) / bw * 0.9; if (tt < 0) { x ? c.lineTo(x0 + x, cy) : c.moveTo(x0 + x, cy); continue; }
+      var y = 0; for (var k = 0; k < partials.length; k++) y += Math.sin(tt * 40 * partials[k] + hit + k) * Math.exp(-tt * (1.2 + k * 1.1)) / (k + 1);
+      var py = cy - y * 46; x ? c.lineTo(x0 + x, py) : c.moveTo(x0 + x, py);
+    }
+    c.strokeStyle = col; c.lineWidth = 2; c.stroke();
+    for (var k = 0; k < partials.length; k++) {        // partial bars decaying
+      var bh = 60 * Math.exp(-age * (1.2 + k * 1.1)) / (k * 0.5 + 1), bx = 18 + k * 16;
+      c.fillStyle = k === 0 ? col : 'rgba(58,63,72,0.28)'; rr(c, bx, h - 18 - bh, 10, bh + 1, 2); c.fill();
+    }
+  },
   marbles: function (c, w, h, t, col) {       // random notes from a bell curve, with a déjà vu loop
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     function hr(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
