@@ -206,6 +206,22 @@
    --------------------------------------------------------------------- */
 var PROJECTS = [
   {
+    name: 'TRESSES', accent: ' macro-osc', kind: 'Macro-oscillator synth + plugin', color: '#c0485a', tag: 'Web app + plugin',
+    text: 'Twenty-four synthesis engines behind four knobs: virtual analog, phase distortion, 6-op FM, wave terrain, chiptune, formants, chords, speech, swarms, particles, strings, modal bodies and drums, with a low-pass gate. Built on the open-source Plaits DSP; plays in the browser and as a free AU / VST3 plugin.',
+    chips: ['24 engines', 'Plaits DSP', 'Low-pass gate', 'AUv3 / AU / VST3'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/tresses/releases/latest/download/Tresses-macOS.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/tresses/releases/latest/download/Tresses-Windows-Setup.exe']],
+    live: 'https://raymalonemac.github.io/tresses/', repo: 'https://github.com/raymalonemac/tresses', vis: 'braid'
+  },
+  {
+    name: 'LEELOO', accent: ' modal', kind: 'Modal voice + plugin', color: '#3e8f6b', tag: 'Web app + plugin',
+    text: 'Bow it, blow it, strike it: three exciters drive a 64-mode resonator, a string or a set of strings, into a stereo reverb that can freeze. Built on the open-source Elements DSP; plays in the browser with keys, MIDI or your microphone, and as a free AU / VST3 plugin.',
+    chips: ['Bow · blow · strike', 'Elements DSP', 'Mic exciter', 'AUv3 / AU / VST3'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/leeloo/releases/latest/download/Leeloo-macOS.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/leeloo/releases/latest/download/Leeloo-Windows-Setup.exe']],
+    live: 'https://raymalonemac.github.io/leeloo/', repo: 'https://github.com/raymalonemac/leeloo', vis: 'bowed'
+  },
+  {
     name: 'SHIMMERS', accent: ' resonator', kind: 'Resonator synth + plugin', color: '#c0782a', tag: 'Web app + plugin',
     text: 'Strike, pluck or feed it your own sound: modal bars, sympathetic and inharmonic strings, an FM voice and a hidden string synth, built on the open-source Rings resonator. Plays in the browser on any device, and as a free AU / VST3 plugin for Mac and PC (AUv3 for AUM from source).',
     chips: ['Web Audio + WASM', 'Rings DSP', 'AUv3 / AU / VST3', 'Mic in'],
@@ -270,6 +286,9 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'TRESSES', 'New: 24-engine macro-oscillator (Plaits DSP) in the browser, plus AU / VST3 installers'],
+  ['2026-12', 'LEELOO', 'New: bowed, blown and struck modal voice (Elements DSP) in the browser, plus AU / VST3 installers'],
+  ['2026-12', 'BILLES · SHIMMERS', 'Side panels moved to light neumorphism'],
   ['2026-12', 'PLUGINS', 'One-click installers: macOS and Windows download buttons for BASSLINER303 and TimeBender'],
   ['2026-12', 'SHIMMERS', 'New: Rings-based resonator in the browser, plus AU / VST3 installers for Mac and PC'],
   ['2026-12', 'VELOUR', 'Direct-download installers for macOS and Windows'],
@@ -358,6 +377,47 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  braid: function (c, w, h, t, col) {         // three waveforms braiding into each other
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(58,63,72,0.07)'; c.lineWidth = 1;
+    for (var g = 1; g < 8; g++) { c.beginPath(); c.moveTo(g * w / 8, 0); c.lineTo(g * w / 8, h); c.stroke(); }
+    var cy = h / 2;
+    for (var s = 0; s < 3; s++) {
+      c.beginPath();
+      for (var x = 0; x <= w; x += 3) {
+        var u = x / w, ph = u * 9 + t * 1.4 + s * 2.094;
+        var shape = s === 0 ? Math.sin(ph) : s === 1 ? (2 / Math.PI) * Math.asin(Math.sin(ph)) : Math.tanh(2.4 * Math.sin(ph));
+        var y = cy + shape * (48 + 18 * Math.sin(t * 0.6 + s)) + Math.sin(u * 40 + t * 6 + s) * 3;
+        x ? c.lineTo(x, y) : c.moveTo(x, y);
+      }
+      c.strokeStyle = s === 0 ? col : 'rgba(58,63,72,' + (0.35 - s * 0.08) + ')'; c.lineWidth = s === 0 ? 2.6 : 1.8; c.stroke();
+    }
+    for (var k = 0; k < 24; k++) {             // engine dots
+      var on = k === Math.floor(t * 1.5) % 24;
+      c.fillStyle = on ? col : 'rgba(58,63,72,0.18)';
+      c.beginPath(); c.arc(20 + k * ((w - 40) / 23), h - 14, on ? 4.5 : 3, 0, 6.3); c.fill();
+    }
+  },
+  bowed: function (c, w, h, t, col) {         // bowed string + modal partials ringing
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    var y0 = h * 0.42, L = w - 60, bow = 0.5 + 0.5 * Math.sin(t * 0.9);
+    c.strokeStyle = 'rgba(58,63,72,0.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(30, y0); c.lineTo(30 + L, y0); c.stroke();
+    c.beginPath();                            // Helmholtz-like corner travelling along the string
+    var corner = (t * 0.8) % 1;
+    for (var x = 0; x <= L; x += 3) {
+      var u = x / L, d = u < corner ? u / Math.max(0.02, corner) : (1 - u) / Math.max(0.02, 1 - corner);
+      var y = y0 - d * 26 * (0.6 + 0.4 * bow) * Math.sin(Math.PI * u) * 1.6;
+      x ? c.lineTo(30 + x, y) : c.moveTo(30 + x, y);
+    }
+    c.strokeStyle = col; c.lineWidth = 2.4; c.stroke();
+    c.fillStyle = 'rgba(58,63,72,0.55)'; rr(c, 30 + L * (0.18 + 0.05 * Math.sin(t * 2)), y0 - 34, 70, 6, 3); c.fill();
+    var modes = [1, 2.32, 4.25, 6.63, 9.38, 12.5, 16, 19.8];
+    for (var k = 0; k < modes.length; k++) {
+      var bh = (0.3 + 0.7 * Math.abs(Math.sin(t * (0.9 + modes[k] * 0.21) + k))) * 46 / Math.sqrt(k + 1);
+      var bx = 30 + (modes[k] / 20) * L;
+      c.fillStyle = k === 0 ? col : 'rgba(58,63,72,0.25)'; rr(c, bx - 4, h - 16 - bh, 8, bh, 2); c.fill();
+    }
+  },
   shimmer: function (c, w, h, t, col) {       // struck resonator: decaying partials + rings
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     var period = 2.6, age = t % period, hit = Math.floor(t / period), cx = w * 0.27, cy = h / 2;

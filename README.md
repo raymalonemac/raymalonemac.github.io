@@ -2,6 +2,8 @@
 
 Central page for all my projects: https://raymalonemac.github.io
 
+- [Tresses](https://raymalonemac.github.io/tresses/): 24-engine macro-oscillator (Plaits DSP) in the browser + AU / VST3 plugin
+- [Leeloo](https://raymalonemac.github.io/leeloo/): bowed, blown and struck modal voice (Elements DSP) in the browser + AU / VST3 plugin
 - [Shimmers](https://raymalonemac.github.io/shimmers/): Rings-based resonator in the browser + AU / VST3 plugin for Mac and PC
 - [Billes](https://raymalonemac.github.io/billes/): random gate and note sampler with déjà vu loops, MIDI out (panel art CC BY-SA 3.0)
 - [Nébule](https://raymalonemac.github.io/nebule/): granular cloud synth in the browser (XY pads, 5 LFOs, endless shimmer)
