@@ -206,6 +206,12 @@
    --------------------------------------------------------------------- */
 var PROJECTS = [
   {
+    name: 'BILLES', accent: ' random', kind: 'Random sampler / sequencer', color: '#8a3fa0', tag: 'Web app · MIDI out',
+    text: 'A random gate and note generator built on the open-source Marbles module panel. Coin-toss, divider and drum gates, notes drawn from a bell curve and quantized to a scale, and a déjà vu loop that locks, mutates or shuffles what it just played. Sends MIDI to synths and DAWs from Chrome or Edge.',
+    chips: ['Web MIDI', 'Déjà vu loops', 'Scales', 'MIDI clock in'],
+    live: 'https://raymalonemac.github.io/billes/', repo: 'https://github.com/raymalonemac/raymalonemac.github.io/tree/main/billes', vis: 'marbles'
+  },
+  {
     name: 'NÉBULE', accent: ' granular', kind: 'Granular synth', color: '#2a7fa0', tag: 'Web app · iPad / iPhone',
     text: 'Drop one or two samples and play them as clouds of tiny grains. Eight XY pads for grain, scatter, pitch, filter, echo and space, five LFOs you can watch move every control, an envelope you drag, and a shimmer reverb that can ring forever. Save patches, play from the keys, MIDI or touch.',
     chips: ['Web Audio', '8 XY pads', '5 LFOs', 'Shimmer ∞'],
@@ -252,6 +258,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'BILLES', 'New: random gate and note sampler with déjà vu loops and MIDI out'],
   ['2026-12', 'NÉBULE', 'New: granular cloud synth in the browser with XY pads, 5 LFOs and an endless shimmer reverb'],
   ['2026-12', 'VELOUR', 'New: lookahead resonance balm plugin (VST3 / AU) that smooths harsh peaks before they play'],
   ['2026-12', 'BEATLINER1000', 'New: genre drum beat generator with TR-1000 / TR-8S / TR-6S instructions and style learning'],
@@ -336,6 +343,33 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  marbles: function (c, w, h, t, col) {       // random notes from a bell curve, with a déjà vu loop
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    function hr(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+    var floor = h - 34, top = 22, span = floor - top - 20;
+    c.strokeStyle = 'rgba(58,63,72,0.07)'; c.lineWidth = 1;
+    for (var y = top; y < floor; y += 24) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+    var mu = 0.5 + 0.18 * Math.sin(t * 0.35), sd = 0.16;
+    c.beginPath();                              // the distribution the notes are drawn from
+    for (var x = 0; x <= 150; x += 3) { var u = x / 150, d = Math.exp(-Math.pow((u - mu) / sd, 2) / 2); var px = w - 8 - d * 70, py = floor - 10 - u * span; x ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.strokeStyle = rgba(col, 0.55); c.lineWidth = 2; c.stroke();
+    var step = 30, pos = t * 2.4, off = (pos % 1) * step, n = Math.floor((w - 90) / step);
+    for (var i = -1; i <= n + 1; i++) {
+      var gi = Math.floor(pos) + i, xx = i * step - off;
+      if (xx > w - 96) continue;
+      var loop = Math.floor(gi / 32) % 2 === 0, k = loop ? (gi % 8 + 8) % 8 : gi;   // déjà vu: every other phrase repeats 8 steps
+      var g = hr(k * 3.1) < 0.62, lane = hr(k * 7.7) < 0.5;
+      c.fillStyle = loop ? rgba(col, 0.14) : 'rgba(58,63,72,0.05)';
+      c.fillRect(xx + 2, h - 22, step - 4, 8);
+      if (!g) continue;
+      var v = (hr(k) + hr(k + 0.37) + hr(k + 0.71)) / 3, vv = mu + (v - 0.5) * 2.2 * sd;
+      var yy = floor - 10 - Math.min(1, Math.max(0, vv)) * span;
+      c.beginPath(); c.arc(xx + step / 2, yy, lane ? 7 : 5, 0, 6.3);
+      c.fillStyle = lane ? col : 'rgba(58,63,72,0.45)'; c.fill();
+      c.fillStyle = lane ? col : 'rgba(58,63,72,0.5)'; c.fillRect(xx + 6, h - 22, step - 12, 8);
+    }
+    c.fillStyle = rgba(col, 0.9); c.fillRect(w - 96, 0, 2, h);
+  },
   cloud: function (c, w, h, t, col) {          // grain cloud drifting off a waveform at the playhead
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     var mid = h * 0.66, ph = w * (0.5 + 0.28 * Math.sin(t * 0.35));

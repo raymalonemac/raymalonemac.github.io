@@ -2,6 +2,7 @@
 
 Central page for all my projects: https://raymalonemac.github.io
 
+- [Billes](https://raymalonemac.github.io/billes/): random gate and note sampler with déjà vu loops, MIDI out (panel art CC BY-SA 3.0)
 - [Nébule](https://raymalonemac.github.io/nebule/): granular cloud synth in the browser (XY pads, 5 LFOs, endless shimmer)
 - [BASSLINER303](https://raymalonemac.github.io/tb303gen/): acid bassline generator (web app + VST3/AU plugin)
 - [TERRA Editor](https://raymalonemac.github.io/terra-editor-web/): unofficial sound editor for the SOMA TERRA (FW 1.7)
