@@ -218,9 +218,11 @@ var PROJECTS = [
     live: 'https://raymalonemac.github.io/nebule/', repo: 'https://github.com/raymalonemac/nebule', vis: 'cloud'
   },
   {
-    name: 'VELOUR', accent: ' balm', kind: 'Resonance balm plugin', color: '#1f8a80', tag: 'VST3 / AU · macOS',
-    text: 'A VST3/AU plugin that listens ahead of the playhead and smooths out harsh resonances before they play, so vocals, cymbals and bright synths stop biting. Shape it with Amount, Focus, Spread, Attack, Release and lookahead, or hear exactly what it takes out with Delta.',
-    chips: ['Lookahead', 'Spectral', 'Delta listen', 'JUCE'],
+    name: 'VELOUR', accent: ' balm', kind: 'Resonance balm plugin', color: '#1f8a80', tag: 'Free · Mac + PC',
+    text: 'A VST3/AU plugin that listens ahead of the playhead and smooths out harsh resonances before they play, so vocals, cymbals and bright synths stop biting. Hear exactly what it takes out with Delta. Free installers for macOS (Apple Silicon + Intel) and Windows.',
+    chips: ['Lookahead', 'Spectral', 'Delta listen', 'VST3 / AU'],
+    downloads: [['macOS', 'https://github.com/raymalonemac/Velour/releases/latest/download/Velour-macOS.pkg'],
+                ['Windows', 'https://github.com/raymalonemac/Velour/releases/latest/download/Velour-Windows-Setup.exe']],
     live: null, repo: 'https://github.com/raymalonemac/Velour', vis: 'balm'
   },
   {
@@ -258,6 +260,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'VELOUR', 'Direct-download installers for macOS and Windows'],
   ['2026-12', 'BILLES', 'New: random gate and note sampler with déjà vu loops and MIDI out'],
   ['2026-12', 'NÉBULE', 'New: granular cloud synth in the browser with XY pads, 5 LFOs and an endless shimmer reverb'],
   ['2026-12', 'VELOUR', 'New: lookahead resonance balm plugin (VST3 / AU) that smooths harsh peaks before they play'],
