@@ -206,12 +206,6 @@
    --------------------------------------------------------------------- */
 var PROJECTS = [
   {
-    name: 'CHAT', accent: 'room', kind: 'Encrypted family chat', color: '#6a4fd6', tag: 'Web app · private',
-    text: 'A small chat room for family, encrypted end to end. Each device makes its own RSA-2048 key, messages are sealed with AES-256 before they leave the phone, and new people get in only after a member compares their code. The relay never sees a word.',
-    chips: ['RSA-2048', 'AES-256-GCM', 'Invite + approve', 'FR / EN'],
-    live: 'https://raymalonemac.github.io/chatroom/', repo: 'https://github.com/raymalonemac/chatroom', vis: 'chat'
-  },
-  {
     name: 'ROBOSLAM', accent: ' vocoder', kind: 'Vocoder + carrier synth', color: '#14a394', tag: 'Web app · mic in',
     text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum display and WAV recording. Also a free AU / VST3 plugin for Mac and PC with the same interface.',
     chips: ['32 bands', 'Mic or file voice', 'Formant · freeze', 'AU / VST3'],
@@ -296,10 +290,23 @@ var PROJECTS = [
     downloads: [['macOS', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-macOS-Installer.pkg'],
                 ['Windows', 'https://github.com/raymalonemac/TimeBender/releases/latest/download/TimeBender-Windows-Setup.exe']],
     live: null, repo: 'https://github.com/raymalonemac/TimeBender', vis: 'clock'
+  },
+  {
+    name: 'CHAT', accent: 'room', kind: 'Encrypted family chat', color: '#6a4fd6', tag: 'Web app · private',
+    text: 'A small chat room for family, encrypted end to end. Each device makes its own RSA-2048 key, messages are sealed with AES-256 before they leave the phone, and new people get in only after a member compares their code. The relay never sees a word.',
+    chips: ['RSA-2048', 'AES-256-GCM', 'Invite + approve', 'FR / EN'],
+    live: 'https://raymalonemac.github.io/chatroom/', repo: 'https://github.com/raymalonemac/chatroom', vis: 'chat'
+  },
+  {
+    name: 'PLUUUME', accent: ' magie', kind: 'French learning game', color: '#d04f8f', tag: 'Web app · FR',
+    text: 'La Magie de Pluuume: a sparkly Christmas game in French for practising math and words, with Pluuume the sloth as guide and Abby the golden retriever dropping by. Magic tracing, number dictation, fractions and a countdown box; installs as an app on iPad.',
+    chips: ['Math + words', 'Voice', 'Tracing', 'Installable'],
+    live: 'https://raymalonemac.github.io/pluuume/', repo: 'https://github.com/raymalonemac/pluuume', vis: 'sparkle'
   }
 ];
 
 var LOG = [
+  ['2026-12', 'PLUUUME', 'New: La Magie de Pluuume, a French Christmas math and words game'],
   ['2026-12', 'CHATROOM', 'New: end-to-end encrypted family chat with RSA-2048 device keys and approve-to-join'],
   ['2026-12', 'ROBOSLAM', 'AU / VST3 plugin with the same interface; macOS and Windows installers'],
   ['2026-12', 'ROBOSLAM', 'New: 32-band vocoder with a built-in carrier synth, mic or file voice, freeze and recording'],
@@ -394,6 +401,27 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  sparkle: function (c, w, h, t, col) {       // fairy dust: twinkling stars drifting down, a feather swaying through
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    for (var i = 0; i < 46; i++) {
+      var sx = (i * 137.5) % w, sp = 12 + (i * 7) % 18;
+      var sy = ((i * 61) % h + t * sp) % (h + 20) - 10;
+      var tw = 0.5 + 0.5 * Math.sin(t * 2.4 + i * 1.7), r = 2 + (i % 4) * 1.6 * tw;
+      c.fillStyle = i % 3 ? rgba(col, 0.25 + 0.5 * tw) : 'rgba(255,255,255,' + (0.5 + 0.5 * tw) + ')';
+      c.beginPath();
+      for (var k = 0; k < 8; k++) { var a = k * Math.PI / 4, rad = k % 2 ? r * 0.35 : r * 1.6; c.lineTo(sx + Math.cos(a) * rad, sy + Math.sin(a) * rad); }
+      c.closePath(); c.fill();
+    }
+    var fx = w / 2 + Math.sin(t * 0.8) * 120, fy = h / 2 + Math.sin(t * 1.3) * 30, ang = Math.sin(t * 0.8) * 0.5;
+    c.save(); c.translate(fx, fy); c.rotate(ang - 0.6);
+    c.strokeStyle = rgba(col, 0.7); c.lineWidth = 2; c.beginPath(); c.moveTo(0, 60); c.quadraticCurveTo(4, 0, 0, -70); c.stroke();
+    for (var j = -60; j < 60; j += 6) {
+      var len = 26 * Math.sin((j + 70) / 135 * Math.PI);
+      c.strokeStyle = rgba(col, 0.35); c.lineWidth = 1.2;
+      c.beginPath(); c.moveTo(1, j); c.lineTo(-len, j - 10); c.moveTo(1, j); c.lineTo(len, j - 10); c.stroke();
+    }
+    c.restore();
+  },
   chat: function (c, w, h, t, col) {          // sealed bubbles rising, unscrambling as they reach the top
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     c.strokeStyle = 'rgba(58,63,72,0.07)'; c.lineWidth = 1;
