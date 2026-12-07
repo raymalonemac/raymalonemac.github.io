@@ -206,6 +206,12 @@
    --------------------------------------------------------------------- */
 var PROJECTS = [
   {
+    name: 'CHAT', accent: 'room', kind: 'Encrypted family chat', color: '#6a4fd6', tag: 'Web app · private',
+    text: 'A small chat room for family, encrypted end to end. Each device makes its own RSA-2048 key, messages are sealed with AES-256 before they leave the phone, and new people get in only after a member compares their code. The relay never sees a word.',
+    chips: ['RSA-2048', 'AES-256-GCM', 'Invite + approve', 'FR / EN'],
+    live: 'https://raymalonemac.github.io/chatroom/', repo: 'https://github.com/raymalonemac/chatroom', vis: 'chat'
+  },
+  {
     name: 'ROBOSLAM', accent: ' vocoder', kind: 'Vocoder + carrier synth', color: '#14a394', tag: 'Web app · mic in',
     text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum display and WAV recording. Also a free AU / VST3 plugin for Mac and PC with the same interface.',
     chips: ['32 bands', 'Mic or file voice', 'Formant · freeze', 'AU / VST3'],
@@ -294,6 +300,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'CHATROOM', 'New: end-to-end encrypted family chat with RSA-2048 device keys and approve-to-join'],
   ['2026-12', 'ROBOSLAM', 'AU / VST3 plugin with the same interface; macOS and Windows installers'],
   ['2026-12', 'ROBOSLAM', 'New: 32-band vocoder with a built-in carrier synth, mic or file voice, freeze and recording'],
   ['2026-12', 'TRESSES', 'New: 24-engine macro-oscillator (Plaits DSP) in the browser, plus AU / VST3 installers'],
@@ -387,6 +394,31 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  chat: function (c, w, h, t, col) {          // sealed bubbles rising, unscrambling as they reach the top
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    c.strokeStyle = 'rgba(58,63,72,0.07)'; c.lineWidth = 1;
+    for (var g = 1; g < 6; g++) { c.beginPath(); c.moveTo(0, g * h / 6); c.lineTo(w, g * h / 6); c.stroke(); }
+    var gap = 78, off = (t * 26) % gap;
+    for (var k = -1; k < 6; k++) {
+      var i = Math.floor(t * 26 / gap) - k;
+      var y = h - 20 - k * gap + off - 52;
+      var right = ((i % 3) + 3) % 3 === 1;
+      var bw = 150 + ((i * 97) % 5 + 5) % 5 * 34, bh = 46;
+      var x = right ? w - 40 - bw : 40;
+      var clear = Math.max(0, Math.min(1, (h * 0.62 - y) / (h * 0.35)));
+      rr(c, x, y, bw, bh, 16);
+      c.fillStyle = right ? rgba(col, 0.16) : 'rgba(255,255,255,0.55)'; c.fill();
+      c.strokeStyle = right ? rgba(col, 0.35) : 'rgba(58,63,72,0.15)'; c.lineWidth = 1.5; c.stroke();
+      var n = Math.floor((bw - 32) / 13);
+      for (var j = 0; j < n; j++) {
+        var bx = x + 16 + j * 13, seed = Math.sin(i * 12.9 + j * 78.2 + Math.floor(t * 6)) * 43758.5;
+        var r = seed - Math.floor(seed);
+        if (r < clear) { c.fillStyle = right ? col : 'rgba(58,63,72,0.55)'; c.fillRect(bx, y + 21, 10, 4); }
+        else { c.fillStyle = 'rgba(58,63,72,' + (0.12 + r * 0.25) + ')'; c.fillRect(bx, y + 14 + r * 12, 9, 9); }
+      }
+    }
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, 6); c.fillRect(0, h - 6, w, 6);
+  },
   vocoder: function (c, w, h, t, col) {        // voice curve shaping a row of bands
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     var n = 24, floor = h - 22, bw = (w - 40) / n;
