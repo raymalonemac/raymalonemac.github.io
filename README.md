@@ -2,6 +2,7 @@
 
 Central page for all my projects: https://raymalonemac.github.io
 
+- [Synapse](https://raymalonemac.github.io/chords/): chord instrument in 3D space: neurons, clock bends, a progression string, MIDI out and .mid export
 - [Tresses](https://raymalonemac.github.io/tresses/): 24-engine macro-oscillator (Plaits DSP) in the browser + AU / VST3 plugin
 - [Leeloo](https://raymalonemac.github.io/leeloo/): bowed, blown and struck modal voice (Elements DSP) in the browser + AU / VST3 plugin
 - [Shimmers](https://raymalonemac.github.io/shimmers/): Rings-based resonator in the browser + AU / VST3 plugin for Mac and PC

@@ -167,7 +167,7 @@
     <div class="power"><span class="led"></span>Lab · online</div>
     <h1 class="name">Ray<br>Malone <em>Lab</em></h1>
     <div class="sub">synths · plugins · games · web apps</div>
-    <p class="blurb">Things I build and share for free: synths and modules that play right in the browser, Mac and PC plugins, drum and bassline generators for hardware, a vocoder, arcade games, a French learning game and a private encrypted chat.</p>
+    <p class="blurb">Things I build and share for free: synths, modules and a chord instrument that play right in the browser, Mac and PC plugins, drum and bassline generators for hardware, a vocoder, arcade games, a French learning game and a private encrypted chat.</p>
 
     <div class="lcd" aria-hidden="true">
       <div class="row"><span>SHERBROOKE / MAGOG</span><span>QC</span></div>
@@ -205,6 +205,12 @@
    live: page URL (or null)  repo: source URL (or null for private)
    --------------------------------------------------------------------- */
 var PROJECTS = [
+  {
+    name: 'SYNAPSE', accent: ' chords', kind: 'Chord instrument', color: '#4d5fd6', tag: 'Web app · MIDI out',
+    text: 'Seven glowing neurons drifting in 3D space, one for each chord in your key. Touch near one to play it; around its heart, twelve directions bend the chord. Tie chords onto a glowing string to build progressions that loop with kick and hats, shape them with filter, echo and space, then send everything to your DAW over MIDI or save a .mid file. No chord names anywhere: only colour and light.',
+    chips: ['Web Audio', '12 bends', 'Progression string', 'MIDI out · .mid'],
+    live: 'https://raymalonemac.github.io/chords/', repo: 'https://github.com/raymalonemac/chords', vis: 'synapse'
+  },
   {
     name: 'ROBOSLAM', accent: ' vocoder', kind: 'Vocoder + carrier synth', color: '#14a394', tag: 'Web app · mic in',
     text: 'Talk or sing into a 32-band vocoder and play it from the keys: a built-in 8-voice supersaw / pulse synth, or any audio file as the carrier. Clear consonants, formant shift, freeze, a live spectrum display and WAV recording. Also a free AU / VST3 plugin for Mac and PC with the same interface.',
@@ -306,6 +312,7 @@ var PROJECTS = [
 ];
 
 var LOG = [
+  ['2026-12', 'SYNAPSE', 'New: chord instrument in 3D space with clock bends, a progression string, mixer, MIDI out and .mid export'],
   ['2026-12', 'PLUUUME', 'New: La Magie de Pluuume, a French Christmas math and words game'],
   ['2026-12', 'CHATROOM', 'New: end-to-end encrypted family chat with RSA-2048 device keys and approve-to-join'],
   ['2026-12', 'ROBOSLAM', 'AU / VST3 plugin with the same interface; macOS and Windows installers'],
@@ -401,6 +408,33 @@ var PAPER = '#d9dde3', INK = '#3a3f48';
 function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
 var VIS = {
+  synapse: function (c, w, h, t, col) {      // seven neurons on a ring, a glowing string looping round them
+    c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
+    var cx = w / 2, cy = h / 2, rx = w * 0.3, ry = h * 0.3, i, a, x, y;
+    var hue = function (k) { return 'hsla(' + ((k * 30 + 165) % 360) + ',70%,52%,'; };
+    c.lineWidth = 2;
+    c.beginPath();
+    for (i = 0; i <= 120; i++) { a = i / 120 * Math.PI * 2; x = cx + Math.sin(a) * rx * 1.32; y = cy - Math.cos(a) * ry * 1.36 + Math.sin(a * 2) * 10; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+    c.strokeStyle = rgba(col, 0.35); c.stroke();
+    var u = (t * 0.12) % 1; a = u * Math.PI * 2;
+    var bx = cx + Math.sin(a) * rx * 1.32, by = cy - Math.cos(a) * ry * 1.36 + Math.sin(a * 2) * 10;
+    var g = c.createRadialGradient(bx, by, 0, bx, by, 18); g.addColorStop(0, 'rgba(255,255,255,0.95)'); g.addColorStop(0.4, rgba(col, 0.5)); g.addColorStop(1, rgba(col, 0));
+    c.fillStyle = g; c.beginPath(); c.arc(bx, by, 18, 0, Math.PI * 2); c.fill();
+    var fire = Math.floor(u * 7);
+    for (i = 0; i < 7; i++) {
+      a = i / 7 * Math.PI * 2; x = cx + Math.sin(a) * rx; y = cy - Math.cos(a) * ry;
+      var on = i === fire, k = i, pulse = on ? 1 : 0.35 + 0.15 * Math.sin(t * 1.5 + i);
+      c.strokeStyle = hue(k) + (0.35 * pulse + 0.1) + ')'; c.lineWidth = 1.2;
+      for (var d = 0; d < 7; d++) {
+        var da = d / 7 * Math.PI * 2 + i, len = 22 + ((i * 7 + d * 3) % 5) * 5;
+        c.beginPath(); c.moveTo(x, y);
+        c.quadraticCurveTo(x + Math.cos(da + 0.4) * len * 0.6, y + Math.sin(da + 0.4) * len * 0.6, x + Math.cos(da) * len, y + Math.sin(da) * len); c.stroke();
+      }
+      g = c.createRadialGradient(x, y, 0, x, y, on ? 30 : 18);
+      g.addColorStop(0, 'rgba(255,255,255,' + (0.6 + 0.4 * pulse) + ')'); g.addColorStop(0.35, hue(k) + (0.7 * pulse) + ')'); g.addColorStop(1, hue(k) + '0)');
+      c.fillStyle = g; c.beginPath(); c.arc(x, y, on ? 30 : 18, 0, Math.PI * 2); c.fill();
+    }
+  },
   sparkle: function (c, w, h, t, col) {       // fairy dust: twinkling stars drifting down, a feather swaying through
     c.fillStyle = PAPER; c.fillRect(0, 0, w, h);
     for (var i = 0; i < 46; i++) {
